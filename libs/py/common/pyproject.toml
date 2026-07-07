@@ -1,0 +1,16 @@
+[project]
+name = "common"
+version = "0.1.0"
+description = "Shared logging, error types, and base settings used across all Python services (see IMPLEMENTATION_ROADMAP.md Tier 0)."
+requires-python = ">=3.12"
+dependencies = [
+    "pydantic-settings>=2.7.0",
+    "structlog>=24.4.0",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/common"]

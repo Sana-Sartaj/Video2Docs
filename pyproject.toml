@@ -1,0 +1,36 @@
+[project]
+name = "ai-learning-companion"
+version = "0.1.0"
+description = "Workspace root for all Python services and shared libraries."
+requires-python = ">=3.12"
+dependencies = []
+
+[tool.uv.workspace]
+members = [
+    "services/core_api",
+    "workers/ingestion_pipeline",
+    "libs/py/common",
+    "libs/py/db",
+    "libs/py/llm_gateway",
+    "libs/py/citation_verification",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+src = ["services", "workers", "libs/py"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM", "N", "ASYNC"]
+ignore = ["E501"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["core_api", "ingestion_pipeline", "common", "db", "llm_gateway", "citation_verification"]
+
+[tool.ruff.format]
+quote-style = "double"
+
+[tool.pytest.ini_options]
+testpaths = ["services", "workers", "libs/py"]
+python_files = ["test_*.py"]
+addopts = "-ra --strict-markers"

@@ -1,0 +1,13 @@
+[project]
+name = "llm-gateway"
+version = "0.1.0"
+description = "Provider-agnostic LLM interface shared by any module that generates or verifies AI content. Concrete provider routing (Claude primary, fallback secondary) is implemented as a feature — see IMPLEMENTATION_ROADMAP.md, Tier 0, item 4."
+requires-python = ">=3.12"
+dependencies = []
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/llm_gateway"]

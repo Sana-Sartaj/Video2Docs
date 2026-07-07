@@ -1,0 +1,41 @@
+# --- Dependencies ---
+node_modules/
+.pnpm-store/
+__pycache__/
+*.pyc
+.venv/
+venv/
+.uv/
+
+# --- Build outputs ---
+.next/
+dist/
+build/
+*.egg-info/
+*.tsbuildinfo
+
+# --- Environment ---
+.env
+.env.local
+.env.*.local
+
+# --- Logs ---
+*.log
+logs/
+
+# --- Editor / OS ---
+.DS_Store
+.vscode/*
+!.vscode/extensions.json
+.idea/
+
+# --- Testing / tooling caches ---
+coverage/
+.coverage
+htmlcov/
+.pytest_cache/
+.ruff_cache/
+.turbo/
+
+# --- Docker ---
+docker-compose.override.yml
