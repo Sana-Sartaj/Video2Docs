@@ -12,6 +12,7 @@ Usage (local dev and CI/CD):
 import argparse
 import sys
 
+from alembic.util.exc import CommandError
 from sqlalchemy import create_engine
 from sqlalchemy.exc import SQLAlchemyError
 
@@ -105,6 +106,10 @@ def main(argv: list[str] | None = None) -> int:
         # raw traceback in a deploy log ("failures are surfaced, never
         # swallowed", BLUEPRINT.md rule 11).
         logger.error("db.cli.database_error", command=args.command, error=str(exc))
+        return 1
+    except CommandError as exc:
+        # Alembic-level misuse: unknown revision id, downgrade past base, …
+        logger.error("db.cli.alembic_error", command=args.command, error=str(exc))
         return 1
     except KeyboardInterrupt:
         logger.error("db.cli.interrupted", command=args.command)

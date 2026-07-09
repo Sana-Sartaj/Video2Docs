@@ -46,7 +46,15 @@ uv run db-tools --database-url postgresql+psycopg://... migrate
 
 `DATABASE_URL` (env or `.env`) is the default target. Deploy order:
 **migrate → seed → verify** — verify is the post-deploy gate that blocks a
-partially applied schema from taking traffic.
+partially applied schema from taking traffic. It checks four things: all 23
+tables exist, all 4 extensions are installed, the 4 append-only tables are
+partitioned, and the applied Alembic revision equals this checkout's head
+(so a deploy that shipped code expecting revision N against a database still
+on N-1 fails loudly instead of at first query).
+
+Security note: prefer the `DATABASE_URL` env var over `--database-url` in
+production — CLI arguments are visible in process listings; env vars are
+not. Neither the URL nor credentials are ever written to logs.
 
 ## Why raw SQL, not autogenerate
 

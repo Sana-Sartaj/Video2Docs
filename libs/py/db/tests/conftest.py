@@ -49,3 +49,47 @@ def migrated_engine(postgres_url: str) -> Iterator[Engine]:
     engine = create_engine(postgres_url)
     yield engine
     engine.dispose()
+
+
+@pytest.fixture
+def seed_graph():
+    """Callable that seeds the minimal entity graph (plan -> user ->
+    workspace -> source item) constraint tests hang their rows off.
+
+    Shared here so the two constraint-test modules don't each maintain a
+    copy of the same setup SQL.
+    """
+    from sqlalchemy import text
+
+    def _seed(conn) -> dict[str, str]:
+        conn.execute(
+            text(
+                "INSERT INTO plans (id, code, name) VALUES (1, 'free', 'Free') "
+                "ON CONFLICT (id) DO NOTHING"
+            )
+        )
+        user_id = conn.execute(
+            text(
+                "INSERT INTO users (auth_provider_id, email) "
+                "VALUES (gen_random_uuid()::text, gen_random_uuid() || '@example.com') "
+                "RETURNING id"
+            )
+        ).scalar_one()
+        workspace_id = conn.execute(
+            text("INSERT INTO workspaces (owner_id) VALUES (:uid) RETURNING id"),
+            {"uid": user_id},
+        ).scalar_one()
+        source_id = conn.execute(
+            text(
+                "INSERT INTO source_items (workspace_id, source_type, title, external_url) "
+                "VALUES (:wid, 'youtube', 't', 'https://youtu.be/x') RETURNING id"
+            ),
+            {"wid": workspace_id},
+        ).scalar_one()
+        return {
+            "user_id": str(user_id),
+            "workspace_id": str(workspace_id),
+            "source_id": str(source_id),
+        }
+
+    return _seed

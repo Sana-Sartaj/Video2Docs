@@ -10,3 +10,7 @@ core_api/modules/identity) read/write these tables via the session factory
 below, using hand-written queries or their own lightweight row types — not
 by importing ORM models from this package.
 """
+
+from db.session import make_session_factory, session_scope
+
+__all__ = ["make_session_factory", "session_scope"]

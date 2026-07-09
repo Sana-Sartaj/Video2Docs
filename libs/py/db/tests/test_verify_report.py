@@ -13,6 +13,7 @@ def test_any_finding_flips_ok() -> None:
     assert not VerificationReport(missing_tables=["users"]).ok
     assert not VerificationReport(missing_extensions=["vector"]).ok
     assert not VerificationReport(unpartitioned_tables=["usage_events"]).ok
+    assert not VerificationReport(revision_problem="applied 0006 != head 0007").ok
 
 
 def test_problems_are_human_readable_and_complete() -> None:
@@ -20,12 +21,14 @@ def test_problems_are_human_readable_and_complete() -> None:
         missing_tables=["users"],
         missing_extensions=["vector"],
         unpartitioned_tables=["usage_events"],
+        revision_problem="applied 0006 != head 0007",
     )
     problems = report.problems()
-    assert len(problems) == 3
+    assert len(problems) == 4
     assert "missing table: users" in problems
     assert "missing extension: vector" in problems
     assert "table not partitioned: usage_events" in problems
+    assert "revision: applied 0006 != head 0007" in problems
 
 
 def test_contract_covers_all_23_blueprint_tables() -> None:
