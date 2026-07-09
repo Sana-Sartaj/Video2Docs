@@ -1,4 +1,4 @@
-.PHONY: up down logs install install-js install-py lint format test typecheck
+.PHONY: up down logs install install-js install-py lint format test typecheck migrate migrate-down seed verify-schema
 
 up: ## Start the full local stack (Postgres, Redis, Temporal, core-api, worker, bff, web)
 	docker compose up --build
@@ -31,3 +31,15 @@ typecheck: ## Typecheck the TS stack
 test: ## Run both stacks' test suites
 	pnpm test
 	uv run pytest
+
+migrate: ## Apply all database migrations
+	uv run db-tools migrate
+
+migrate-down: ## Roll back the entire schema (REV=base by default)
+	uv run db-tools downgrade --revision $(or $(REV),base)
+
+seed: ## Upsert seed data (idempotent)
+	uv run db-tools seed
+
+verify-schema: ## Verify the live schema matches the contract
+	uv run db-tools verify

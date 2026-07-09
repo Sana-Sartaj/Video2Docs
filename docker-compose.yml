@@ -9,11 +9,11 @@ services:
       POSTGRES_PASSWORD: postgres
       POSTGRES_DB: app
     ports:
-      - "5432:5432"
+      - '5432:5432'
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      test: ['CMD-SHELL', 'pg_isready -U postgres']
       interval: 5s
       timeout: 5s
       retries: 10
@@ -22,9 +22,9 @@ services:
     image: redis:7-alpine
     restart: unless-stopped
     ports:
-      - "6379:6379"
+      - '6379:6379'
     healthcheck:
-      test: ["CMD", "redis-cli", "ping"]
+      test: ['CMD', 'redis-cli', 'ping']
       interval: 5s
       timeout: 5s
       retries: 10
@@ -42,7 +42,7 @@ services:
       POSTGRES_PWD: postgres
       POSTGRES_SEEDS: postgres
     ports:
-      - "7233:7233"
+      - '7233:7233'
 
   temporal-ui:
     image: temporalio/ui:latest
@@ -52,7 +52,7 @@ services:
     environment:
       TEMPORAL_ADDRESS: temporal:7233
     ports:
-      - "8080:8080"
+      - '8080:8080'
 
   core-api:
     build:
@@ -69,7 +69,7 @@ services:
       redis:
         condition: service_healthy
     ports:
-      - "8000:8000"
+      - '8000:8000'
     volumes:
       - ./services/core_api:/app/services/core_api
       - ./libs/py:/app/libs/py
@@ -100,7 +100,7 @@ services:
     depends_on:
       - core-api
     ports:
-      - "4000:4000"
+      - '4000:4000'
     volumes:
       - ./apps/bff:/app/apps/bff
       - ./packages/ts:/app/packages/ts
@@ -115,7 +115,7 @@ services:
     depends_on:
       - bff
     ports:
-      - "3000:3000"
+      - '3000:3000'
     volumes:
       - ./apps/web:/app/apps/web
       - ./packages/ts:/app/packages/ts

@@ -34,3 +34,13 @@ quote-style = "double"
 testpaths = ["services", "workers", "libs/py"]
 python_files = ["test_*.py"]
 addopts = "-ra --strict-markers"
+markers = [
+    "integration: requires Docker (testcontainers) to run",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.3.4",
+    "ruff>=0.8.4",
+    "httpx>=0.28.0",
+]

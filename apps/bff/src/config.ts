@@ -11,6 +11,9 @@ const envSchema = z.object({
   LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace']).default('info'),
   CORE_API_URL: z.string().url().default('http://localhost:8000'),
   CLERK_SECRET_KEY: z.string().optional(),
+  CLERK_JWKS_URL: z.string().url().optional(),
+  CLERK_ISSUER: z.string().url().optional(),
+  INTERNAL_API_TOKEN: z.string().optional(),
 });
 
 export type Env = z.infer<typeof envSchema>;

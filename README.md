@@ -2,16 +2,11 @@
 
 Turn any educational resource (YouTube videos, PDFs, articles, podcasts, books, research papers) into an interactive learning workspace.
 
-This repository is initialized and ready for feature development. It contains **no business logic yet** — see [Repository Status](#repository-status) below for exactly what does and doesn't exist.
+This repository contains the complete project foundation — schema migrations, auth/AI/storage/queue foundations, tooling, CI — and **no business features yet**. See [What's Deliberately Not Here Yet](#whats-deliberately-not-here-yet) for the build order.
 
 ## Documentation
 
-Read these in order before writing feature code — each one's decisions constrain the next:
-
-1. [PRD.md](PRD.md) — product requirements, personas, MVP scope, locked decisions
-2. [ARCHITECTURE.md](ARCHITECTURE.md) — system architecture, technology choices, trade-offs
-3. [DATABASE.md](DATABASE.md) — full PostgreSQL schema, ER diagram, vector store design
-4. [IMPLEMENTATION_ROADMAP.md](IMPLEMENTATION_ROADMAP.md) — module breakdown, dependency-ordered build sequence
+**[BLUEPRINT.md](BLUEPRINT.md) is the implementation document** — read it before writing feature code. The background rationale lives in [PRD.md](PRD.md), [ARCHITECTURE.md](ARCHITECTURE.md), [DATABASE.md](DATABASE.md), and [IMPLEMENTATION_ROADMAP.md](IMPLEMENTATION_ROADMAP.md); on any conflict, BLUEPRINT.md wins.
 
 ## Repository Layout
 
@@ -90,8 +85,14 @@ uv run python -m ingestion_pipeline.worker --directory workers/ingestion_pipelin
 | `make format` | Prettier (JS/TS) + Ruff format (Python) |
 | `make typecheck` | `tsc --noEmit` across all TS packages |
 | `make test` | Vitest (JS/TS) + Pytest (Python) across all packages |
+| `make migrate` | Apply all Alembic migrations (`db-tools migrate`) |
+| `make seed` | Upsert seed data — plans (idempotent) |
+| `make verify-schema` | Check the live DB against the schema contract |
+| `make migrate-down REV=base` | Roll back migrations |
 | `pnpm --filter <app> <script>` | Run a script in one JS/TS package only |
 | `uv run pytest services/core_api` | Run tests for one Python package only |
+
+Database integration tests (marked `integration`) need a running Docker daemon (testcontainers spins up Postgres 16 + pgvector); they're skipped automatically when Docker isn't available, and the unit layer still runs.
 
 CI (`.github/workflows/ci.yml`) runs the same lint/format/typecheck/test commands on every push and pull request — nothing here is enforced only locally.
 
@@ -105,14 +106,13 @@ CI (`.github/workflows/ci.yml`) runs the same lint/format/typecheck/test command
 
 ## What's Deliberately Not Here Yet
 
-Per IMPLEMENTATION_ROADMAP.md's dependency ordering, feature work should proceed roughly in this order:
+Per BLUEPRINT.md §8, feature work proceeds in this order (step 1 — the schema & migration module — is **done**: migrations 0001–0007, seeds, `db-tools` CLI, constraint tests):
 
-1. Database migrations implementing the schema in DATABASE.md (not yet created — this repo has migration *tooling* space reserved but no migrations, since populating the full schema is feature work for whoever starts Tier 1).
-2. Identity & Billing modules (Tier 1).
-3. Workspace & Library module (Tier 2).
-4. Ingestion pipeline (Tier 3) — the worker's `activities/` and `workflows/` packages are empty stubs with docstrings pointing at what each one will do.
-5. Generation & Citation Verification (Tier 4).
-6. Retrieval, Review, Quiz (Tier 5).
-7. Notification, Export, full BFF/web wiring (Tiers 6-8).
+1. ~~Database Schema & Migration Module~~ ✅
+2. LLM Gateway routing/fallback logic, Identity & Billing modules — client factories, auth foundations (BFF JWT middleware, core_api internal-token dependency), and event/storage foundations already exist to build on.
+3. Workspace & Library module.
+4. Citation Verification, Ingestion Intake, then the pipeline worker's activities (`activities/` and `workflows/` are documented stubs).
+5. Retrieval/Chat, Review (SM-2), Quiz — parallel.
+6. Generation reads, Notification, Export, then full BFF/web wiring.
 
-See IMPLEMENTATION_ROADMAP.md for the full numbered build order, parallel tracks, and critical path.
+See BLUEPRINT.md §8 for parallel tracks and the critical path, and §9 for the architecture rules every PR must follow.

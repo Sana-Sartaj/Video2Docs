@@ -1,9 +1,13 @@
 [project]
 name = "llm-gateway"
 version = "0.1.0"
-description = "Provider-agnostic LLM interface shared by any module that generates or verifies AI content. Concrete provider routing (Claude primary, fallback secondary) is implemented as a feature — see IMPLEMENTATION_ROADMAP.md, Tier 0, item 4."
+description = "Provider-agnostic LLM interface and the only place provider SDKs are constructed. Routing/fallback/cost-accounting logic is feature work — see BLUEPRINT.md Section 4.2."
 requires-python = ">=3.12"
-dependencies = []
+dependencies = [
+    "anthropic>=0.42.0",
+    "voyageai>=0.3.0",
+    "pydantic-settings>=2.7.0",
+]
 
 [build-system]
 requires = ["hatchling"]

@@ -1,12 +1,21 @@
 [project]
 name = "db"
 version = "0.1.0"
-description = "Shared SQLAlchemy engine/session factory for services that access PostgreSQL (see DATABASE.md)."
+description = "Shared SQLAlchemy engine/session factory, plus the Database Schema & Migration Module — Alembic migrations, seed data, and schema verification (see IMPLEMENTATION_ROADMAP.md Tier 0, item 1)."
 requires-python = ">=3.12"
 dependencies = [
     "sqlalchemy>=2.0.36",
     "psycopg[binary]>=3.2.3",
+    "alembic>=1.14.0",
+    "testcontainers[postgres]>=4.9.0",
+    "common",
 ]
+
+[project.scripts]
+db-tools = "db.cli:main"
+
+[tool.uv.sources]
+common = { workspace = true }
 
 [build-system]
 requires = ["hatchling"]

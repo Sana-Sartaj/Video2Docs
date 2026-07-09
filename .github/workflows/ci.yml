@@ -35,7 +35,7 @@ jobs:
 
       - uses: astral-sh/setup-uv@v4
         with:
-          version: "0.5.x"
+          version: '0.5.x'
 
       - run: uv python install 3.12
       - run: uv sync --all-packages
